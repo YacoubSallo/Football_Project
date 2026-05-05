@@ -23,6 +23,20 @@ class DatabaseManager:
                     logo_url TEXT
                 )
             ''')
+
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS players (
+                    player_id INTEGER PRIMARY KEY,
+                    team_id INTEGER,
+                    name TEXT,
+                    age INTEGER,
+                    number INTEGER,
+                    position TEXT,
+                    photo_url TEXT,
+                    FOREIGN KEY (team_id) REFERENCES teams (team_id)
+                )
+            ''')
+
             conn.commit()
 
     def get_team(self, team_id):
@@ -44,3 +58,33 @@ class DatabaseManager:
                 VALUES (?, ?, ?, ?, ?, ?)
             ''', (team['id'], team['name'], team['founded'], venue['name'], venue['capacity'], team['logo']))
             conn.commit()
+
+    def save_player(self, team_id, p):
+        """Saves a player to the database."""
+        with self._get_connection() as conn:
+            conn.execute('''
+                INSERT OR REPLACE INTO players (player_id, team_id, name, age, number, position, photo_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (p['id'], team_id, p['name'], p['age'], 
+                  p['number'], p['position'], p['photo']))
+            conn.commit()
+
+    def get_squad(self, team_id):
+        """Gets the whole squad for a team sorted by position and number."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            query = '''
+                SELECT * FROM players 
+                WHERE team_id = ? 
+                ORDER BY 
+                    CASE position
+                        WHEN 'Goalkeeper' THEN 1
+                        WHEN 'Defender' THEN 2
+                        WHEN 'Midfielder' THEN 3
+                        WHEN 'Attacker' THEN 4
+                        ELSE 5
+                    END,
+                    number ASC
+            '''
+            cursor.execute(query, (team_id,))
+            return [dict(row) for row in cursor.fetchall()]
