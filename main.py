@@ -1,54 +1,74 @@
 import os
 from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
 from database import DatabaseManager
 from api_client import FootballAPI
 
-def main():
-    load_dotenv()
-    db = DatabaseManager()
-    api = FootballAPI(os.getenv("FOOTBALL_API_KEY"))
-    target_id = 541 
+# 1. Ladda miljövariabler och initiera externa verktyg
+load_dotenv()
+db = DatabaseManager()
+api = FootballAPI(os.getenv("FOOTBALL_API_KEY"))
 
-    # --- TEAM INFO ---
-    team = db.get_team(target_id)
+# 2. Skapa själva webbservern
+app = FastAPI(title="Madridista AI Backend")
+
+# 3. CORS - Tillåt din React-app att prata med denna backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Tillåter alla fronends att ansluta (bra under utveckling)
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 4. Skapa dina "Endpoints" (webbadresser som React kan anropa)
+
+@app.get("/api/team/{team_id}")
+def get_team(team_id: int):
+    """Hämtar klubbinformation"""
+    team = db.get_team(team_id)
+    
+    # Om laget inte finns i databasen, hämta från API och spara
     if not team:
-        api_data = api.fetch_team_info(target_id)
+        api_data = api.fetch_team_info(team_id)
         if api_data:
             db.save_team(api_data)
-            team = db.get_team(target_id)
+            team = db.get_team(team_id)
+        else:
+            raise HTTPException(status_code=404, detail="Kunde inte hitta laget")
+            
+    return team
 
-    if not team:
-        print("Error: Could not retrieve team data.")
-        return
-
-    print(f"\n--- {team['name'].upper()} PROFILE ---")
-    print(f"Founded: {team['founded']} | Stadium: {team['venue_name']} ({team['venue_capacity']})")
-
-    # --- SQUAD ---
-    squad = db.get_squad(target_id)
+@app.get("/api/squad/{team_id}")
+def get_squad(team_id: int):
+    """Hämtar spelartruppen"""
+    squad = db.get_squad(team_id)
+    
     if not squad:
-        api_squad = api.fetch_squad(target_id)
-        for p in api_squad:
-            db.save_player(target_id, p)
-        squad = db.get_squad(target_id)
-    
-    print(f"\nSquad: {len(squad)} players archived.")
+        api_squad = api.fetch_squad(team_id)
+        if api_squad:
+            for p in api_squad:
+                db.save_player(team_id, p)
+            squad = db.get_squad(team_id)
+        else:
+            raise HTTPException(status_code=404, detail="Kunde inte hämta truppen")
+            
+    return {"count": len(squad), "players": squad}
 
-    # --- FIXTURES ---
-    fixtures = db.get_fixtures(target_id)
+@app.get("/api/fixtures/{team_id}")
+def get_fixtures(team_id: int):
+    """Hämtar spelschemat"""
+    fixtures = db.get_fixtures(team_id)
+    
     if not fixtures:
-        api_fixtures = api.fetch_fixtures(target_id, season=2024)
-        for f in api_fixtures:
-            db.save_fixture(target_id, f)
-        fixtures = db.get_fixtures(target_id)
-
-    print(f"Fixtures: {len(fixtures)} matches archived.")
-    
-    print("\n--- RECENT/UPCOMING MATCHES ---")
-    for fix in fixtures[:10]:
-        score = f"{fix['home_goals']} - {fix['away_goals']}" if fix['home_goals'] is not None else "TBD"
-        date_short = fix['date'][:10]
-        print(f"[{date_short}] {fix['home_team']} {score} {fix['away_team']}")
-
-if __name__ == "__main__":
-    main()
+        api_fixtures = api.fetch_fixtures(team_id, season=2024)
+        if api_fixtures:
+            for f in api_fixtures:
+                db.save_fixture(team_id, f)
+            fixtures = db.get_fixtures(team_id)
+        else:
+            raise HTTPException(status_code=404, detail="Kunde inte hämta matcher")
+            
+    return {"count": len(fixtures), "matches": fixtures}
