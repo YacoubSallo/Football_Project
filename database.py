@@ -50,12 +50,14 @@ class DatabaseManager:
             ''')
             conn.commit()
 
+
     def get_team(self, team_id):
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM teams WHERE team_id = ?", (team_id,))
             row = cursor.fetchone()
             return dict(row) if row else None
+
 
     def save_team(self, team_data):
         team = team_data['team']
@@ -67,13 +69,6 @@ class DatabaseManager:
             ''', (team['id'], team['name'], team['founded'], venue['name'], venue['capacity'], team['logo']))
             conn.commit()
 
-    def save_player(self, team_id, p):
-        with self._get_connection() as conn:
-            conn.execute('''
-                INSERT OR REPLACE INTO players (player_id, team_id, name, age, number, position, photo_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            ''', (p['id'], team_id, p['name'], p['age'], p['number'], p['position'], p['photo']))
-            conn.commit()
 
     def get_squad(self, team_id):
         with self._get_connection() as conn:
@@ -87,6 +82,38 @@ class DatabaseManager:
             '''
             cursor.execute(query, (team_id,))
             return [dict(row) for row in cursor.fetchall()]
+        
+
+    def save_squad(self, team_id, squad_data):
+        """Saves a list of players to the database."""
+        for player in squad_data:
+            self.save_player(team_id, player)
+
+
+    def get_player(self, player_id):
+        """Fetches a specific player by ID from the database."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM players WHERE player_id = ?", (player_id,))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+
+    def save_player(self, team_id, p):
+        with self._get_connection() as conn:
+            conn.execute('''
+                INSERT OR REPLACE INTO players (player_id, team_id, name, age, number, position, photo_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (p['id'], team_id, p['name'], p['age'], p['number'], p['position'], p['photo']))
+            conn.commit()
+
+
+    def get_fixtures(self, team_id):
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM fixtures WHERE team_id = ? ORDER BY date ASC", (team_id,))
+            return [dict(row) for row in cursor.fetchall()]
+        
 
     def save_fixture(self, team_id, f):
         home_goals = f.get('goals', {}).get('home')
@@ -101,8 +128,4 @@ class DatabaseManager:
                   home_goals, away_goals, f['fixture']['status']['short']))
             conn.commit()
 
-    def get_fixtures(self, team_id):
-        with self._get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT * FROM fixtures WHERE team_id = ? ORDER BY date ASC", (team_id,))
-            return [dict(row) for row in cursor.fetchall()]
+db = DatabaseManager()
