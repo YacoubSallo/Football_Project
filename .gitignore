@@ -1,5 +1,5 @@
 ﻿.env
-madridista.db
+database.db
 venv/
 __pycache__/
 .vscode/

@@ -1,7 +1,7 @@
 import sqlite3
 
 class DatabaseManager:
-    def __init__(self, db_name='madridista.db'):
+    def __init__(self, db_name='database.db'):
         self.db_name = db_name
         self._create_tables()
 
