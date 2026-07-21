@@ -6,31 +6,31 @@ from fastapi.middleware.cors import CORSMiddleware
 from database import DatabaseManager
 from api_client import FootballAPI
 
-# 1. Ladda miljövariabler och initiera externa verktyg
+# 1. Load environment variables and initialize external tools
 load_dotenv()
 db = DatabaseManager()
 api = FootballAPI(os.getenv("FOOTBALL_API_KEY"))
 
-# 2. Skapa själva webbservern
-app = FastAPI(title="Madridista AI Backend")
+# 2. Create the web server
+app = FastAPI(title="App Backend")
 
-# 3. CORS - Tillåt din React-app att prata med denna backend
+# 3. CORS - Allow React app to communicate with backend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Tillåter alla fronends att ansluta (bra under utveckling)
+    allow_origins=["*"],  # Allows all frontends to connect (good during development)
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# 4. Skapa dina "Endpoints" (webbadresser som React kan anropa)
+# 4. Create "Endpoints" (web addresses that React can call)
 
 @app.get("/api/team/{team_id}")
 def get_team(team_id: int):
-    """Hämtar klubbinformation"""
+    """Fetches team information"""
     team = db.get_team(team_id)
     
-    # Om laget inte finns i databasen, hämta från API och spara
+    # If the team is not in the database, fetch from API and save
     if not team:
         api_data = api.fetch_team_info(team_id)
         if api_data:
@@ -43,7 +43,7 @@ def get_team(team_id: int):
 
 @app.get("/api/squad/{team_id}")
 def get_squad(team_id: int):
-    """Hämtar spelartruppen"""
+    """Fetches the player squad"""
     squad = db.get_squad(team_id)
     
     if not squad:
@@ -59,7 +59,7 @@ def get_squad(team_id: int):
 
 @app.get("/api/fixtures/{team_id}")
 def get_fixtures(team_id: int):
-    """Hämtar spelschemat"""
+    """Fetches the match schedule"""
     fixtures = db.get_fixtures(team_id)
     
     if not fixtures:
