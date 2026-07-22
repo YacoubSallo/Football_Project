@@ -58,6 +58,13 @@ class DatabaseManager:
             row = cursor.fetchone()
             return dict(row) if row else None
 
+    def get_all_teams(self):
+        """Fetches all teams stored in the database."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM teams")
+            rows = cursor.fetchall()
+            return [dict(row) for row in rows]
 
     def save_team(self, team_data):
         team = team_data['team']
