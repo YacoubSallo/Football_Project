@@ -37,3 +37,11 @@ def get_squad_info(team_id: int):
             raise HTTPException(status_code=404, detail="Squad not found")
             
     return squad_data
+
+@router.get("/teams")
+def get_all_teams():
+    """Fetches all saved teams from the database for the search bar."""
+    teams_data = db.get_all_teams()
+    if not teams_data:
+        return []
+    return teams_data
