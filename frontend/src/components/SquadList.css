@@ -7,7 +7,7 @@
 
 .squad-title {
   font-size: 2rem;
-  color: #333;
+  color: hsl(256, 256%, 256%);
   margin-bottom: 30px;
   text-align: center;
 }

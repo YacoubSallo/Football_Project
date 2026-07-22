@@ -20,7 +20,7 @@ function App() {
   }, []);
 
   if (loading) {
-    return <div style={{ textAlign: 'center', marginTop: '50px' }}>Loading Madridista AI...</div>;
+    return <div style={{ textAlign: 'center', marginTop: '50px' }}>Loading Football App...</div>;
   }
 
   return (
