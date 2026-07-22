@@ -15,3 +15,12 @@ export async function fetchSquad(teamId) {
   }
   return response.json();
 }
+
+// Fetch all available teams for the SearchBar
+export async function fetchTeams() {
+  const response = await fetch(`${BASE_URL}/teams`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch all teams');
+  }
+  return response.json();
+}
