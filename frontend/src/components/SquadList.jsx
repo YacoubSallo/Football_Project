@@ -1,23 +1,27 @@
 import { useState, useEffect } from 'react';
 import './SquadList.css'; 
+import { fetchSquad } from '../services/api';
 
-export default function SquadList() {
-  // Initialize state to store the fetched squad and handle the loading screen
+// Receives teamId as a prop from App.jsx.
+export default function SquadList({ teamId }) {
   const [squad, setSquad] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch the squad data for Real Madrid from the backend
-    fetch('http://127.0.0.1:8000/api/squad/541')
-      .then((res) => res.json())
+    // Set loading to true again if the team ID changes.
+    setLoading(true); 
+    
+    fetchSquad(teamId)
       .then((data) => {
         setSquad(data);
         setLoading(false);
       })
-      .catch((err) => console.error("Failed to fetch squad:", err));
-  }, []);
+      .catch((err) => {
+        console.error("Failed to fetch squad:", err);
+        setLoading(false);
+      });
+  }, [teamId]); // Tells React to re-run the effect whenever the teamId changes.
 
-  // Display a fallback message while waiting for the API response
   if (loading) return <p style={{textAlign: "center"}}>Loading player squad...</p>;
 
   return (
@@ -25,10 +29,8 @@ export default function SquadList() {
       <h2 className="squad-title">First Team Squad</h2>
       
       <ul className="squad-grid">
-        {/* Map through the squad array and render a card for each player */}
         {squad.map((player) => (
           <li key={player.id} className="player-card">
-            {/* Render the profile image if the URL exists in the database */}
             {player.photo_url && (
               <img 
                 src={player.photo_url} 
