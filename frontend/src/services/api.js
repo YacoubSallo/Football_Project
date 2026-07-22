@@ -3,7 +3,7 @@ const BASE_URL = 'http://127.0.0.1:8000/api';
 export async function fetchTeam(teamId) {
   const response = await fetch(`${BASE_URL}/team/${teamId}`);
   if (!response.ok) {
-    throw new Error('Kunde inte hämta lagdata');
+    throw new Error('Failed to fetch team data');
   }
   return response.json();
 }
@@ -11,7 +11,7 @@ export async function fetchTeam(teamId) {
 export async function fetchSquad(teamId) {
   const response = await fetch(`${BASE_URL}/squad/${teamId}`);
   if (!response.ok) {
-    throw new Error('Kunde inte hämta truppdata');
+    throw new Error('Failed to fetch squad data');
   }
   return response.json();
 }
