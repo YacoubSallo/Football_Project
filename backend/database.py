@@ -1,8 +1,11 @@
 import sqlite3
+import os
 
 class DatabaseManager:
     def __init__(self, db_name='database.db'):
-        self.db_name = db_name
+        # Ensure the database file is always resolved relative to this file's location,
+        # regardless of the current working directory the app is run from
+        self.db_name = os.path.join(os.path.dirname(__file__), db_name)
         self._create_tables()
 
     def _get_connection(self):

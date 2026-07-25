@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import SquadList from './SquadList';
+import SquadList from '../components/SquadList';
 import { fetchTeam } from '../services/api';
 
-export default function TeamView({ teamId }) {
+export default function TeamPage({ teamId }) {
   const [team, setTeam] = useState(null);
   const [loading, setLoading] = useState(true);
 

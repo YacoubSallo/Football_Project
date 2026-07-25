@@ -1,12 +1,12 @@
 import React from 'react';
 
-export default function HomeView() {
+export default function HomePage() {
   return (
     <div style={{ textAlign: 'center', marginTop: '50px', padding: '20px' }}>
       <h2>Welcome to the Football App</h2>
       <p>Today's matches and news will be displayed here in the future...</p>
       
-      {/* Placeholder for future layout similar to FotMob */}
+      {/* Placeholder for future layout */}
       <div style={{ 
         marginTop: '40px', 
         padding: '20px', 

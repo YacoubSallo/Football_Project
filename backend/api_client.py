@@ -1,4 +1,10 @@
+import os
 import requests
+from dotenv import load_dotenv
+
+# Load environment variables from the .env file in the project root
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
+
 
 class FootballAPI:
     def __init__(self, api_key):
@@ -34,3 +40,7 @@ class FootballAPI:
             return data.get('response', [])
         except Exception:
             return []
+
+
+# Global instance used across the app (same pattern as `db` in database.py)
+api_client = FootballAPI(os.getenv("FOOTBALL_API_KEY"))
