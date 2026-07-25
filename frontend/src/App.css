@@ -182,3 +182,23 @@
     border-right-color: var(--border);
   }
 }
+
+
+.app-header {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+  padding: 20px; 
+  border-bottom: 1px solid #333;
+}
+
+.header-left {
+  display: flex; 
+  align-items: center; 
+  gap: 15px;
+}
+
+.header-title {
+  margin: 0;
+  cursor: pointer;
+}
