@@ -40,6 +40,18 @@ class FootballAPI:
             return data.get('response', [])
         except Exception:
             return []
+        
+    def fetch_league_teams(self, league_id, season=2024):
+        # Fetch all teams for a specific league and season from API-Football
+        url = f"{self.base_url}/teams"
+        params = {"league": league_id, "season": season}
+        try:
+            response = requests.get(url, headers=self.headers, params=params)
+            data = response.json()
+            return data.get('response', [])
+        except Exception as e:
+            print(f"Error fetching league: {e}")
+            return []
 
 
 # Global instance used across the app (same pattern as `db` in database.py)
