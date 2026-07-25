@@ -1,37 +1,22 @@
-import { useState } from 'react';
+import { Routes, Route, useNavigate, useParams } from 'react-router-dom';
 import './App.css';
-import TeamView from './components/TeamView';
+import TeamPage from './pages/TeamPage';
 import SearchBar from './components/SearchBar';
-import HomeView from './components/HomeView';
-import BackButton from './components/BackButton';
+import HomePage from './pages/HomePage';
 
 function App() {
-  const [history, setHistory] = useState([null]);
-  const currentTeamId = history[history.length - 1];
+  const navigate = useNavigate();
 
+  // When the user clicks on a team in the search bar, update the URL.
   const handleTeamSelect = (id) => {
-    setHistory([...history, id]);
-  };
-
-  const handleBack = () => {
-    if (history.length > 1) {
-      setHistory(history.slice(0, -1));
-    }
-  };
-
-  const handleHome = () => {
-    setHistory([null]);
+    navigate(`/teams/${id}`);
   };
 
   return (
     <div className="app">
       <header className="app-header">
         <div className="header-left">
-          <BackButton 
-            onBack={handleBack} 
-            canGoBack={history.length > 1} 
-          />
-          <h1 className="header-title" onClick={handleHome}>
+          <h1 className="header-title" onClick={() => navigate('/')}>
             Football App
           </h1>
         </div>
@@ -40,14 +25,22 @@ function App() {
       </header>
       
       <main>
-        {currentTeamId ? (
-          <TeamView teamId={currentTeamId} />
-        ) : (
-          <HomeView />
-        )}
+        <Routes>
+          {/* Home page */}
+          <Route path="/" element={<HomePage />} />
+          
+          {/* Team page where :teamId is dynamic (e.g. /teams/541) */}
+          <Route path="/teams/:teamId" element={<TeamPageWrapper />} />
+        </Routes>
       </main>
     </div>
   );
+}
+
+// A small wrapper that extracts the team ID from the URL and passes it to TeamPage.
+function TeamPageWrapper() {
+  const { teamId } = useParams();
+  return <TeamPage teamId={parseInt(teamId, 10)} />;
 }
 
 export default App;

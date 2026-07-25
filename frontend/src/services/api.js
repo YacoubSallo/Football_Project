@@ -24,3 +24,11 @@ export async function fetchTeams() {
   }
   return response.json();
 }
+
+export async function fetchPlayer(playerId) {
+  const response = await fetch(`${BASE_URL}/player/${playerId}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch player data');
+  }
+  return response.json();
+}
