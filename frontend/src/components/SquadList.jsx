@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import './SquadList.css'; 
 import { fetchSquad } from '../services/api';
 
 // Receives teamId as a prop from App.jsx.
 export default function SquadList({ teamId }) {
+  const navigate = useNavigate();
   const [squad, setSquad] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,23 +32,21 @@ export default function SquadList({ teamId }) {
       
       <ul className="squad-grid">
         {squad.map((player) => (
-          <li key={player.id} className="player-card">
-            {/* Wrap the card content in a Link component for routing */}
-            <Link 
-              to={`/players/${player.id}`} 
-              style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-            >
-              {player.photo_url && (
-                <img 
-                  src={player.photo_url} 
-                  alt={`${player.name} profile`} 
-                  className="player-image" 
-                />
-              )}
-              
-              <h3 className="player-name">{player.name}</h3>
-              <p className="player-position">{player.position}</p>
-            </Link>
+          <li 
+            key={player.player_id} 
+            className="player-card"
+            onClick={() => navigate(`/players/${player.player_id}`)}
+          >
+            {player.photo_url && (
+              <img 
+                src={player.photo_url} 
+                alt={`${player.name} profile`} 
+                className="player-image" 
+              />
+            )}
+            
+            <h3 className="player-name">{player.name}</h3>
+            <p className="player-position">{player.position}</p>
           </li>
         ))}
       </ul>

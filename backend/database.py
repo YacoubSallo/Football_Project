@@ -109,6 +109,15 @@ class DatabaseManager:
             return dict(row) if row else None
 
 
+    def get_all_players(self):
+        """Fetches all players stored in the database (across all teams), for the search bar."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM players")
+            rows = cursor.fetchall()
+            return [dict(row) for row in rows]
+
+
     def save_player(self, team_id, p):
         with self._get_connection() as conn:
             conn.execute('''

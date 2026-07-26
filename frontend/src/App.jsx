@@ -8,16 +8,6 @@ import HomePage from './pages/HomePage';
 function App() {
   const navigate = useNavigate();
 
-  // When the user clicks on a team in the search bar, update the URL.
-  const handleTeamSelect = (id) => {
-    navigate(`/teams/${id}`);
-  };
-
-  // When the user clicks on a player in the search bar, update the URL.
-  const handlePlayerSelect = (id) => {
-    navigate(`/players/${id}`);
-  };
-
   return (
     <div className="app">
       <header className="app-header">
@@ -27,7 +17,7 @@ function App() {
           </h1>
         </div>
         
-        <SearchBar onTeamSelect={handleTeamSelect} onPlayerSelect={handlePlayerSelect} />
+        <SearchBar />
       </header>
       
       <main>
@@ -38,7 +28,7 @@ function App() {
           {/* Team page where :teamId is dynamic (e.g. /teams/541) */}
           <Route path="/teams/:teamId" element={<TeamPageWrapper />} />
 
-          {/* Player page where :playerId is dynamic (e.g. /players/30893) */}
+          {/* Player page where :playerId is dynamic (e.g. /players/276) */}
           <Route path="/players/:playerId" element={<PlayerPageWrapper />} />
         </Routes>
       </main>
