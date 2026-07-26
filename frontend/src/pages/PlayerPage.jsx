@@ -33,6 +33,19 @@ export default function PlayerPage({ playerId }) {
           <p><strong>Position:</strong> {player.position}</p>
           <p><strong>Age:</strong> {player.age}</p>
           <p><strong>Number:</strong> {player.number}</p>
+
+          {player.nationality && (
+            <p><strong>Nationality:</strong> {player.nationality}</p>
+          )}
+          {player.height && (
+            <p><strong>Height:</strong> {player.height}</p>
+          )}
+          {player.weight && (
+            <p><strong>Weight:</strong> {player.weight}</p>
+          )}
+          {player.injured !== null && player.injured !== undefined && (
+            <p><strong>Injured:</strong> {player.injured ? 'Yes' : 'No'}</p>
+          )}
         </div>
       ) : (
         <p>Could not load player data.</p>
