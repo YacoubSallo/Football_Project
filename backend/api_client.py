@@ -53,6 +53,16 @@ class FootballAPI:
             print(f"Error fetching league: {e}")
             return []
 
+    def fetch_player_info(self, player_id, season=2024):
+        url = f"{self.base_url}/players"
+        params = {"id": player_id, "season": season}
+        try:
+            response = requests.get(url, headers=self.headers, params=params)
+            data = response.json()
+            return data.get('response', [None])[0]
+        except Exception:
+            return None
+
 
 # Global instance used across the app (same pattern as `db` in database.py)
 api_client = FootballAPI(os.getenv("FOOTBALL_API_KEY"))

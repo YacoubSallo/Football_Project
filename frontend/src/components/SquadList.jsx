@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import './SquadList.css'; 
 import { fetchSquad } from '../services/api';
 
@@ -31,16 +32,22 @@ export default function SquadList({ teamId }) {
       <ul className="squad-grid">
         {squad.map((player) => (
           <li key={player.id} className="player-card">
-            {player.photo_url && (
-              <img 
-                src={player.photo_url} 
-                alt={`${player.name} profile`} 
-                className="player-image" 
-              />
-            )}
-            
-            <h3 className="player-name">{player.name}</h3>
-            <p className="player-position">{player.position}</p>
+            {/* Wrap the card content in a Link component for routing */}
+            <Link 
+              to={`/players/${player.id}`} 
+              style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+            >
+              {player.photo_url && (
+                <img 
+                  src={player.photo_url} 
+                  alt={`${player.name} profile`} 
+                  className="player-image" 
+                />
+              )}
+              
+              <h3 className="player-name">{player.name}</h3>
+              <p className="player-position">{player.position}</p>
+            </Link>
           </li>
         ))}
       </ul>
