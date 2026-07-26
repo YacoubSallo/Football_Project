@@ -1,54 +1,53 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './SearchBar.css';
 import { fetchTeams, fetchPlayers } from '../services/api';
 
-export default function SearchBar({ onTeamSelect, onPlayerSelect }) {
+export default function SearchBar() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
-  const [teams, setTeams] = useState([]); // State to hold the real team list
-  const [players, setPlayers] = useState([]); // State to hold the real player list
+  const [teams, setTeams] = useState([]);
+  const [players, setPlayers] = useState([]);
 
-  // useEffect runs once when the component mounts to fetch all teams and players
+  // Fetch all teams and players once when the component mounts
   useEffect(() => {
-    async function loadSearchData() {
+    async function loadData() {
       try {
-        const teamsData = await fetchTeams();
+        const [teamsData, playersData] = await Promise.all([
+          fetchTeams(),
+          fetchPlayers(),
+        ]);
         setTeams(teamsData);
-      } catch (error) {
-        console.error("Failed to load teams:", error);
-      }
-
-      try {
-        const playersData = await fetchPlayers();
         setPlayers(playersData);
       } catch (error) {
-        console.error("Failed to load players:", error);
+        console.error("Failed to load search data:", error);
       }
     }
-    loadSearchData();
+    loadData();
   }, []);
 
-  // Filter the real team list based on user input
-  const filteredTeams = teams.filter((team) =>
-    team.name.toLowerCase().startsWith(searchTerm.toLowerCase())
-  );
+  // Filter teams the same way as before (matches from the start of the name)
+  const filteredTeams = teams
+    .filter((team) => team.name.toLowerCase().startsWith(searchTerm.toLowerCase()))
+    .map((team) => ({ type: 'team', id: team.team_id, name: team.name }));
 
-  // Filter the real player list based on user input
-  const filteredPlayers = players.filter((player) => {
-    const playerName = player.name || player.player?.name || "";
-    return playerName.toLowerCase().startsWith(searchTerm.toLowerCase());
-  });
+  // Filter players using "includes" instead of "startsWith", since player names
+  // are often stored with an abbreviated first name (e.g. "V. van Dijk"),
+  // so searching "van Dijk" wouldn't match with startsWith.
+  const filteredPlayers = players
+    .filter((player) => player.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    .map((player) => ({ type: 'player', id: player.player_id, name: player.name }));
 
-  const handleSelectTeam = (id) => {
-    onTeamSelect(id);
+  const results = [...filteredTeams, ...filteredPlayers];
+
+  const handleSelect = (result) => {
+    if (result.type === 'team') {
+      navigate(`/teams/${result.id}`);
+    } else {
+      navigate(`/players/${result.id}`);
+    }
     setSearchTerm("");
   };
-
-  const handleSelectPlayer = (id) => {
-    onPlayerSelect(id);
-    setSearchTerm("");
-  };
-
-  const hasResults = filteredTeams.length > 0 || filteredPlayers.length > 0;
 
   return (
     <div className="search-container">
@@ -62,38 +61,16 @@ export default function SearchBar({ onTeamSelect, onPlayerSelect }) {
       
       {searchTerm.length > 0 && (
         <ul className="search-dropdown">
-          {filteredTeams.length > 0 && (
-            <li className="search-category-header" style={{ fontWeight: 'bold', padding: '5px 10px', color: '#888' }}>
-              Teams
-            </li>
-          )}
-          {filteredTeams.map((team) => (
+          {results.map((result) => (
             <li 
-              key={`team-${team.team_id}`} 
-              onClick={() => handleSelectTeam(team.team_id)}
+              key={`${result.type}-${result.id}`} 
+              onClick={() => handleSelect(result)}
             >
-              {team.name}
+              {result.name} <span className="result-type">({result.type})</span>
             </li>
           ))}
-
-          {filteredPlayers.length > 0 && (
-            <li className="search-category-header" style={{ fontWeight: 'bold', padding: '5px 10px', color: '#888', marginTop: '5px' }}>
-              Players
-            </li>
-          )}
-          {filteredPlayers.map((playerObj) => {
-            const player = playerObj.player || playerObj;
-            return (
-              <li 
-                key={`player-${player.id}`} 
-                onClick={() => handleSelectPlayer(player.id)}
-              >
-                {player.name}
-              </li>
-            );
-          })}
           
-          {!hasResults && (
+          {results.length === 0 && (
             <li className="no-results">No results found...</li>
           )}
         </ul>
