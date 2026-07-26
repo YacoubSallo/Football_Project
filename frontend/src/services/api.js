@@ -32,3 +32,11 @@ export async function fetchPlayer(playerId) {
   }
   return response.json();
 }
+
+export async function fetchPlayers() {
+  const response = await fetch(`${BASE_URL}/players`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch all players');
+  }
+  return response.json();
+}
