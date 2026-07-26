@@ -3,10 +3,9 @@ import os
 
 class DatabaseManager:
     def __init__(self, db_name='database.db'):
-        # Ensure the database file is always resolved relative to this file's location,
-        # regardless of the current working directory the app is run from
         self.db_name = os.path.join(os.path.dirname(__file__), db_name)
         self._create_tables()
+        self._migrate_players_table()
 
     def _get_connection(self):
         conn = sqlite3.connect(self.db_name)
@@ -51,6 +50,26 @@ class DatabaseManager:
                     FOREIGN KEY (team_id) REFERENCES teams (team_id)
                 )
             ''')
+            conn.commit()
+
+    def _migrate_players_table(self):
+        """Adds new detail columns to the players table if they don't already exist.
+        Needed because CREATE TABLE IF NOT EXISTS won't add columns to a table
+        that was already created in a previous run."""
+        new_columns = {
+            "nationality": "TEXT",
+            "height": "TEXT",
+            "weight": "TEXT",
+            "injured": "INTEGER"
+        }
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("PRAGMA table_info(players)")
+            existing_columns = [row["name"] for row in cursor.fetchall()]
+
+            for column_name, column_type in new_columns.items():
+                if column_name not in existing_columns:
+                    conn.execute(f"ALTER TABLE players ADD COLUMN {column_name} {column_type}")
             conn.commit()
 
 
@@ -119,11 +138,26 @@ class DatabaseManager:
 
 
     def save_player(self, team_id, p):
+        """Saves basic squad-level player info (name, age, number, position, photo)."""
         with self._get_connection() as conn:
             conn.execute('''
                 INSERT OR REPLACE INTO players (player_id, team_id, name, age, number, position, photo_url)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             ''', (p['id'], team_id, p['name'], p['age'], p['number'], p['position'], p['photo']))
+            conn.commit()
+
+
+    def save_player_details(self, player_id, details):
+        """Updates a player with the richer bio info from fetch_player_info,
+        without touching the squad-level fields (team_id, number, position, photo)."""
+        with self._get_connection() as conn:
+            conn.execute('''
+                UPDATE players
+                SET nationality = ?, height = ?, weight = ?, injured = ?
+                WHERE player_id = ?
+            ''', (details.get('nationality'), details.get('height'),
+                  details.get('weight'), int(details.get('injured', False)),
+                  player_id))
             conn.commit()
 
 
