@@ -63,6 +63,29 @@ class FootballAPI:
         except Exception:
             return None
 
+    def fetch_standings(self, league_id, season=2024):
+        """Fetches the league standings for a specific league and season"""
+        url = f"{self.base_url}/standings"
+        params = {"league": league_id, "season": season}
+        try:
+            response = requests.get(url, headers=self.headers, params=params)
+            data = response.json()
+            return data.get('response', [])
+        except Exception as e:
+            print(f"Error fetching standings: {e}")
+            return []
+
+    def fetch_standings_by_team(self, team_id, season=2024):
+        """Fetches the league table automatically based on a team's ID."""
+        url = f"{self.base_url}/standings"
+        params = {"team": team_id, "season": season}
+        try:
+            response = requests.get(url, headers=self.headers, params=params)
+            data = response.json()
+            return data.get('response', [])
+        except Exception as e:
+            print(f"Error fetching standings: {e}")
+            return []
 
 # Global instance used across the app (same pattern as `db` in database.py)
 api_client = FootballAPI(os.getenv("FOOTBALL_API_KEY"))
