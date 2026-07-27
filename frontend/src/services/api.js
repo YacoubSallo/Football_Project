@@ -40,3 +40,12 @@ export async function fetchPlayers() {
   }
   return response.json();
 }
+
+// Fetch league standings
+export async function fetchStandings(teamId) {
+  const response = await fetch(`${BASE_URL}/standings/${teamId}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch league standings');
+  }
+  return response.json();
+}

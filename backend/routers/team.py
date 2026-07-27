@@ -81,3 +81,35 @@ def seed_top_10_leagues():
     return {
         "message": f"Done! Saved teams from {successful_leagues} out of 10 power-ranked leagues. Total {total_saved} teams saved."
     }
+
+@router.get("/standings/{team_id}")
+def get_team_standings(team_id: int):
+    """Fetches full league standings dynamically for any team."""
+    season = 2024  # We stick to 2024 for now to guarantee data access
+    
+    # 1. Check if we already have this team's league cached in SQLite
+    cached_standings = db.get_standings_by_team(team_id, season)
+    if cached_standings:
+        # If the full table already exists for this team's league, return it.
+        # We check the length to prevent returning a buggy 1-team table.
+        if len(cached_standings.get('standings', [[]])[0]) > 1:
+            return cached_standings
+        
+    # 2. If not found in DB, fetch JUST the team's standing to find their league_id
+    team_api_data = api_client.fetch_standings_by_team(team_id, season)
+    
+    if team_api_data and len(team_api_data) > 0:
+        league_id = team_api_data[0]['league']['id']
+        
+        # 3. Now that we know the league_id (e.g., 140 for La Liga), fetch the ENTIRE table
+        full_league_data = api_client.fetch_standings(league_id, season)
+        
+        if full_league_data and len(full_league_data) > 0:
+            league_data = full_league_data[0]['league']
+            
+            # Save the FULL league table to the database for future use
+            db.save_standings(league_id, season, league_data)
+            
+            return league_data
+            
+    raise HTTPException(status_code=404, detail="Standings not found for this team")
