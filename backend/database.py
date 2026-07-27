@@ -1,5 +1,6 @@
 import sqlite3
 import os
+import json
 
 class DatabaseManager:
     def __init__(self, db_name='database.db'):
@@ -48,6 +49,15 @@ class DatabaseManager:
                     away_goals INTEGER,
                     status TEXT,
                     FOREIGN KEY (team_id) REFERENCES teams (team_id)
+                )
+            ''')
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS league_standings (
+                    league_id INTEGER,
+                    season INTEGER,
+                    standings_data TEXT,
+                    last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (league_id, season)
                 )
             ''')
             conn.commit()
@@ -181,4 +191,34 @@ class DatabaseManager:
                   home_goals, away_goals, f['fixture']['status']['short']))
             conn.commit()
 
+    def save_standings(self, league_id: int, season: int, standings_data: list):
+        """Saves or updates the league table in the database."""
+        standings_json = json.dumps(standings_data)
+        
+        with self._get_connection() as conn:
+            conn.execute('''
+                INSERT OR REPLACE INTO league_standings (league_id, season, standings_data, last_updated)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+            ''', (league_id, season, standings_json))
+            conn.commit()
+
+    def get_standings_by_team(self, team_id: int, season: int = 2024):
+        """Loops through saved leagues to find if the team's table is already cached."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT standings_data FROM league_standings WHERE season = ?", (season,))
+            rows = cursor.fetchall()
+            
+            for row in rows:
+                if row['standings_data']:
+                    league_data = json.loads(row['standings_data'])
+                    
+                    # API returns a list of groups/tables, we loop through them
+                    standings_lists = league_data.get('standings', [])
+                    for group in standings_lists:
+                        for rank in group:
+                            # If we find our team in this league table, return the whole table!
+                            if rank['team']['id'] == team_id:
+                                return league_data
+        return None
 db = DatabaseManager()

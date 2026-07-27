@@ -1,0 +1,58 @@
+.table-container {
+  margin-top: 20px;
+  overflow-x: auto;
+  background-color: #121212; 
+  padding: 10px;
+}
+
+.league-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 14px;
+  color: #e0e0e0; 
+}
+
+.league-table th, .league-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.league-table th {
+  background-color: #1e1e1e;
+  color: #b0b0b0;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.league-table .team-col {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+}
+
+.table-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.points-col {
+  font-weight: bold;
+  color: #ffffff; 
+}
+
+.highlight-row {
+  background-color: #1f2937; 
+  font-weight: bold;
+}
+
+.table-loading, .table-error {
+  text-align: center;
+  padding: 30px;
+  font-style: italic;
+  color: #a0aec0;
+}
