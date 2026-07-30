@@ -49,3 +49,12 @@ export async function fetchStandings(teamId) {
   }
   return response.json();
 }
+
+// Fetch team fixtures
+export async function fetchFixtures(teamId) {
+  const response = await fetch (`${BASE_URL}/fixtures/${teamId}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch fixtures data');
+  }
+  return response.json();
+}
