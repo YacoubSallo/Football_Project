@@ -1,0 +1,106 @@
+.fixtures-container {
+  margin-top: 20px;
+  background-color: #121212;
+  border-radius: 8px;
+  padding: 15px;
+}
+
+.fixtures-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fixture-card {
+  background-color: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 15px;
+  transition: transform 0.2s ease;
+}
+
+.fixture-card:hover {
+  transform: translateY(-2px);
+  border-color: #3a3a3a;
+}
+
+.fixture-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.fixture-league {
+  font-size: 12px;
+  color: #a0aec0;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.fixture-date {
+  font-size: 12px;
+  color: #888;
+}
+
+.fixture-teams {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.team-name {
+  flex: 1;
+  font-size: 15px;
+  color: #e0e0e0;
+  font-weight: 500;
+}
+
+.home-team {
+  text-align: right;
+}
+
+.away-team {
+  text-align: left;
+}
+
+.fixture-score {
+  background-color: #2a2a2a;
+  margin: 0 20px;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  min-width: 60px;
+  text-align: center;
+}
+
+.fixtures-loading, .fixtures-error, .fixtures-empty {
+  text-align: center;
+  padding: 30px;
+  color: #a0aec0;
+  font-style: italic;
+}
+
+.fixture-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  margin: 0 10px;
+}
+
+.home-team, .away-team {
+  display: flex;
+  align-items: center;
+}
+
+.home-team {
+  justify-content: flex-end;
+}
+
+.away-team {
+  justify-content: flex-start;
+}

@@ -7,6 +7,7 @@ class DatabaseManager:
         self.db_name = os.path.join(os.path.dirname(__file__), db_name)
         self._create_tables()
         self._migrate_players_table()
+        self._migrate_fixtures_table()
 
     def _get_connection(self):
         conn = sqlite3.connect(self.db_name)
@@ -48,6 +49,8 @@ class DatabaseManager:
                     home_goals INTEGER,
                     away_goals INTEGER,
                     status TEXT,
+                    home_logo TEXT,
+                    away_logo TEXT,
                     FOREIGN KEY (team_id) REFERENCES teams (team_id)
                 )
             ''')
@@ -80,6 +83,29 @@ class DatabaseManager:
             for column_name, column_type in new_columns.items():
                 if column_name not in existing_columns:
                     conn.execute(f"ALTER TABLE players ADD COLUMN {column_name} {column_type}")
+            conn.commit()
+
+    def _migrate_fixtures_table(self):
+        """Adds logo columns to the fixtures table if it already exists without losing old data."""
+        new_columns = {
+            "home_logo": "TEXT",
+            "away_logo": "TEXT"
+        }
+        
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            
+            # Fetch information about all existing columns in the fixtures table
+            cursor.execute("PRAGMA table_info(fixtures)")
+            existing_columns = [row["name"] for row in cursor.fetchall()]
+
+            # Loop through our required new columns
+            for column_name, column_type in new_columns.items():
+                # If the column doesn't exist yet, alter the table to add it safely
+                if column_name not in existing_columns:
+                    conn.execute(f"ALTER TABLE fixtures ADD COLUMN {column_name} {column_type}")
+            
+            # Save the structural changes to the database
             conn.commit()
 
 
@@ -184,12 +210,14 @@ class DatabaseManager:
         with self._get_connection() as conn:
             conn.execute('''
                 INSERT OR REPLACE INTO fixtures 
-                (fixture_id, team_id, league_name, date, home_team, away_team, home_goals, away_goals, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (fixture_id, team_id, league_name, date, home_team, away_team, home_goals, away_goals, status, home_logo, away_logo)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (f['fixture']['id'], team_id, f['league']['name'], f['fixture']['date'],
                   f['teams']['home']['name'], f['teams']['away']['name'],
-                  home_goals, away_goals, f['fixture']['status']['short']))
+                  home_goals, away_goals, f['fixture']['status']['short'],
+                  f['teams']['home']['logo'], f['teams']['away']['logo'])) 
             conn.commit()
+
 
     def save_standings(self, league_id: int, season: int, standings_data: list):
         """Saves or updates the league table in the database."""

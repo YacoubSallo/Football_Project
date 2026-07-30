@@ -113,3 +113,25 @@ def get_team_standings(team_id: int):
             return league_data
             
     raise HTTPException(status_code=404, detail="Standings not found for this team")
+
+@router.get("/fixtures/{team_id}")
+def get_team_fixtures(team_id: int):
+    """Fetches all fixtures for a specific team."""
+    # 1. Check if we already have the fixtures in the local database
+    fixtures_data = db.get_fixtures(team_id)
+    
+    # 2. If no fixtures are found locally, fetch them from the API
+    if not fixtures_data:
+        api_data = api_client.fetch_fixtures(team_id, season=2024)
+        
+        if api_data:
+            # 3. Save each match/fixture to the database
+            for match in api_data:
+                db.save_fixture(team_id, match)
+            
+            # 4. Fetch from the database again to ensure consistent formatting
+            fixtures_data = db.get_fixtures(team_id)
+        else:
+            raise HTTPException(status_code=404, detail="Fixtures not found for this team")
+            
+    return fixtures_data
