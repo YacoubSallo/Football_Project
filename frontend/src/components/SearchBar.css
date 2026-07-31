@@ -60,3 +60,23 @@
   cursor: default;
   text-align: left;
 }
+
+.search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.result-image,
+.result-image-placeholder {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: white;
+}
+
+.result-name {
+  flex-grow: 1;
+}
