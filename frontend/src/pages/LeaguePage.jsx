@@ -1,12 +1,18 @@
 import { useState, useEffect } from 'react';
+import LeagueTeams from '../components/LeagueTeams';
+import LeagueTable from '../components/LeagueTable';
 import { fetchLeague } from '../services/api';
+import './TeamPage.css';
 
 export default function LeaguePage({ leagueId }) {
   const [league, setLeague] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('teams');
 
   useEffect(() => {
     setLoading(true);
+    setActiveTab('teams');
+
     fetchLeague(leagueId)
       .then((data) => {
         setLeague(data);
@@ -31,7 +37,49 @@ export default function LeaguePage({ leagueId }) {
           )}
           <h1>{league.name}</h1>
           <p><strong>Country:</strong> {league.country}</p>
-          <p><strong>Type:</strong> {league.type}</p>
+
+          <hr style={{ margin: '30px auto', width: '50%' }} />
+
+          <div className="tabs-menu">
+            <button
+              className={activeTab === 'teams' ? 'tab-button active' : 'tab-button'}
+              onClick={() => setActiveTab('teams')}
+            >
+              Teams
+            </button>
+            <button
+              className={activeTab === 'fixtures' ? 'tab-button active' : 'tab-button'}
+              onClick={() => setActiveTab('fixtures')}
+            >
+              Fixtures
+            </button>
+            <button
+              className={activeTab === 'table' ? 'tab-button active' : 'tab-button'}
+              onClick={() => setActiveTab('table')}
+            >
+              Table
+            </button>
+            <button
+              className={activeTab === 'stats' ? 'tab-button active' : 'tab-button'}
+              onClick={() => setActiveTab('stats')}
+            >
+              Stats
+            </button>
+            <button
+              className={activeTab === 'news' ? 'tab-button active' : 'tab-button'}
+              onClick={() => setActiveTab('news')}
+            >
+              News
+            </button>
+          </div>
+
+          <div>
+            {activeTab === 'teams' && <LeagueTeams leagueId={leagueId} />}
+            {activeTab === 'fixtures' && <p style={{ marginTop: '30px' }}>Coming soon.</p>}
+            {activeTab === 'table' && <LeagueTable leagueId={leagueId} />}
+            {activeTab === 'stats' && <p style={{ marginTop: '30px' }}>Coming soon.</p>}
+            {activeTab === 'news' && <p style={{ marginTop: '30px' }}>Coming soon.</p>}
+          </div>
         </div>
       ) : (
         <p>Could not load league data.</p>

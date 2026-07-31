@@ -8,6 +8,7 @@ class DatabaseManager:
         self._create_tables()
         self._migrate_players_table()
         self._migrate_fixtures_table()
+        self._migrate_teams_table()
 
     def _get_connection(self):
         conn = sqlite3.connect(self.db_name)
@@ -112,6 +113,22 @@ class DatabaseManager:
             
             conn.commit()
 
+    def _migrate_teams_table(self):
+        """Adds a league_id column to the teams table so we can look up
+        'which teams play in this league' for the League page."""
+        new_columns = {
+            "league_id": "INTEGER"
+        }
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("PRAGMA table_info(teams)")
+            existing_columns = [row["name"] for row in cursor.fetchall()]
+
+            for column_name, column_type in new_columns.items():
+                if column_name not in existing_columns:
+                    conn.execute(f"ALTER TABLE teams ADD COLUMN {column_name} {column_type}")
+            conn.commit()
+
 
     def get_team(self, team_id):
         with self._get_connection() as conn:
@@ -128,14 +145,31 @@ class DatabaseManager:
             rows = cursor.fetchall()
             return [dict(row) for row in rows]
 
-    def save_team(self, team_data):
+    def get_teams_by_league(self, league_id):
+        """Fetches all teams saved under a specific league, for the League page."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM teams WHERE league_id = ?", (league_id,))
+            return [dict(row) for row in cursor.fetchall()]
+
+    def save_team(self, team_data, league_id=None):
         team = team_data['team']
         venue = team_data['venue']
         with self._get_connection() as conn:
+            # If we don't know the league_id this time (e.g. a single team lookup),
+            # preserve whatever league_id was already saved for this team before,
+            # instead of overwriting it with NULL.
+            if league_id is None:
+                cursor = conn.cursor()
+                cursor.execute("SELECT league_id FROM teams WHERE team_id = ?", (team['id'],))
+                existing = cursor.fetchone()
+                if existing:
+                    league_id = existing['league_id']
+
             conn.execute('''
-                INSERT OR REPLACE INTO teams (team_id, name, founded, venue_name, venue_capacity, logo_url)
-                VALUES (?, ?, ?, ?, ?, ?)
-            ''', (team['id'], team['name'], team['founded'], venue['name'], venue['capacity'], team['logo']))
+                INSERT OR REPLACE INTO teams (team_id, name, founded, venue_name, venue_capacity, logo_url, league_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (team['id'], team['name'], team['founded'], venue['name'], venue['capacity'], team['logo'], league_id))
             conn.commit()
 
 
@@ -250,6 +284,21 @@ class DatabaseManager:
                         for rank in group:
                             if rank['team']['id'] == team_id:
                                 return league_data
+        return None
+
+    def get_standings_by_league(self, league_id: int, season: int = 2024):
+        """Directly fetches a cached standings table by league_id.
+        Simpler than the team-based lookup above, since we already know
+        exactly which league we want here (no searching needed)."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT standings_data FROM league_standings WHERE league_id = ? AND season = ?",
+                (league_id, season)
+            )
+            row = cursor.fetchone()
+            if row and row['standings_data']:
+                return json.loads(row['standings_data'])
         return None
 
 
