@@ -85,30 +85,35 @@ def seed_top_10_leagues():
 
 @router.get("/standings/{team_id}")
 def get_team_standings(team_id: int):
-    """Fetches full league standings dynamically for any team."""
-    season = 2024  # We stick to 2024 for now to guarantee data access
+    """Fetches full domestic league standings dynamically for any team."""
+    season = 2024 
     
-    # 1. Check if we already have this team's league cached in SQLite
+    # 1. Check if we already have this team's league cached
     cached_standings = db.get_standings_by_team(team_id, season)
-    if cached_standings:
-        # If the full table already exists for this team's league, return it.
-        # We check the length to prevent returning a buggy 1-team table.
-        if len(cached_standings.get('standings', [[]])[0]) > 1:
-            return cached_standings
+    if cached_standings and len(cached_standings.get('standings', [[]])[0]) > 1:
+        return cached_standings
         
-    # 2. If not found in DB, fetch JUST the team's standing to find their league_id
+    # 2. Fetch the team's standings to find their league_id
     team_api_data = api_client.fetch_standings_by_team(team_id, season)
     
     if team_api_data and len(team_api_data) > 0:
-        league_id = team_api_data[0]['league']['id']
+        # Filter out the domestic league (where the country is NOT 'World')
+        domestic_leagues = [
+            item for item in team_api_data 
+            if item.get('league', {}).get('country') != 'World'
+        ]
         
-        # 3. Now that we know the league_id (e.g., 140 for La Liga), fetch the ENTIRE table
+        # If we find a domestic league, we’ll take it; otherwise, we’ll take what’s available.
+        chosen_item = domestic_leagues[0] if domestic_leagues else team_api_data[0]
+        league_id = chosen_item['league']['id']
+        
+        # 3. Fetch the ENTIRE table for that specific domestic league
         full_league_data = api_client.fetch_standings(league_id, season)
         
         if full_league_data and len(full_league_data) > 0:
             league_data = full_league_data[0]['league']
             
-            # Save the FULL league table to the database for future use
+            # Save the FULL league table to the database
             db.save_standings(league_id, season, league_data)
             
             return league_data
