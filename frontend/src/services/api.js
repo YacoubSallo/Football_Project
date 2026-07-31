@@ -58,3 +58,19 @@ export async function fetchFixtures(teamId) {
   }
   return response.json();
 }
+
+export async function fetchLeague(leagueId) {
+  const response = await fetch(`${BASE_URL}/league/${leagueId}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch league data');
+  }
+  return response.json();
+}
+
+export async function fetchLeagues() {
+  const response = await fetch(`${BASE_URL}/leagues`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch all leagues');
+  }
+  return response.json();
+}

@@ -63,6 +63,15 @@ class DatabaseManager:
                     PRIMARY KEY (league_id, season)
                 )
             ''')
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS leagues (
+                    league_id INTEGER PRIMARY KEY,
+                    name TEXT,
+                    country TEXT,
+                    logo_url TEXT,
+                    type TEXT
+                )
+            ''')
             conn.commit()
 
     def _migrate_players_table(self):
@@ -94,18 +103,13 @@ class DatabaseManager:
         
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            
-            # Fetch information about all existing columns in the fixtures table
             cursor.execute("PRAGMA table_info(fixtures)")
             existing_columns = [row["name"] for row in cursor.fetchall()]
 
-            # Loop through our required new columns
             for column_name, column_type in new_columns.items():
-                # If the column doesn't exist yet, alter the table to add it safely
                 if column_name not in existing_columns:
                     conn.execute(f"ALTER TABLE fixtures ADD COLUMN {column_name} {column_type}")
             
-            # Save the structural changes to the database
             conn.commit()
 
 
@@ -241,12 +245,38 @@ class DatabaseManager:
                 if row['standings_data']:
                     league_data = json.loads(row['standings_data'])
                     
-                    # API returns a list of groups/tables, we loop through them
                     standings_lists = league_data.get('standings', [])
                     for group in standings_lists:
                         for rank in group:
-                            # If we find our team in this league table, return the whole table!
                             if rank['team']['id'] == team_id:
                                 return league_data
         return None
+
+
+    def get_league(self, league_id):
+        """Fetches basic info for a specific league from the database."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM leagues WHERE league_id = ?", (league_id,))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+    def get_all_leagues(self):
+        """Fetches all saved leagues, for the search bar."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM leagues")
+            return [dict(row) for row in cursor.fetchall()]
+
+    def save_league(self, league_data):
+        """Saves basic league info (name, country, logo, type)."""
+        league = league_data['league']
+        country = league_data['country']
+        with self._get_connection() as conn:
+            conn.execute('''
+                INSERT OR REPLACE INTO leagues (league_id, name, country, logo_url, type)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (league['id'], league['name'], country['name'], league['logo'], league['type']))
+            conn.commit()
+
 db = DatabaseManager()
