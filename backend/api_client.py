@@ -87,5 +87,16 @@ class FootballAPI:
             print(f"Error fetching standings: {e}")
             return []
 
+    def fetch_league_info(self, league_id):
+        """Fetches basic metadata about a specific league (name, logo, country, type)."""
+        url = f"{self.base_url}/leagues"
+        params = {"id": league_id}
+        try:
+            response = requests.get(url, headers=self.headers, params=params)
+            data = response.json()
+            return data.get('response', [None])[0]
+        except Exception:
+            return None
+
 # Global instance used across the app (same pattern as `db` in database.py)
 api_client = FootballAPI(os.getenv("FOOTBALL_API_KEY"))

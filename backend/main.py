@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import team, player
+from routers import team, player, league
 
 app = FastAPI(
     title="App API",
@@ -18,6 +18,7 @@ app.add_middleware(
 
 app.include_router(team.router)
 app.include_router(player.router)
+app.include_router(league.router)
 
 @app.get("/")
 def root():
