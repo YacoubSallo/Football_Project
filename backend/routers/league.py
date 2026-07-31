@@ -32,6 +32,44 @@ def get_all_leagues():
     return leagues_data
 
 
+@router.get("/league/{league_id}/teams")
+def get_league_teams(league_id: int):
+    """Fetches all teams that play in a specific league."""
+    season = 2024
+    teams_data = db.get_teams_by_league(league_id)
+
+    if not teams_data:
+        api_data = api_client.fetch_league_teams(league_id, season=season)
+        if api_data:
+            for item in api_data:
+                db.save_team(item, league_id=league_id)
+            teams_data = db.get_teams_by_league(league_id)
+        else:
+            raise HTTPException(status_code=404, detail="Teams not found for this league")
+
+    return teams_data
+
+
+@router.get("/league/{league_id}/standings")
+def get_league_standings(league_id: int):
+    """Fetches the full standings table for a specific league."""
+    season = 2024
+
+    cached_standings = db.get_standings_by_league(league_id, season)
+    if cached_standings:
+        if len(cached_standings.get('standings', [[]])[0]) > 1:
+            return cached_standings
+
+    full_league_data = api_client.fetch_standings(league_id, season)
+
+    if full_league_data and len(full_league_data) > 0:
+        league_data = full_league_data[0]['league']
+        db.save_standings(league_id, season, league_data)
+        return league_data
+
+    raise HTTPException(status_code=404, detail="Standings not found for this league")
+
+
 @router.get("/seed-leagues-info")
 def seed_leagues_info():
     """Fetches and saves basic info (name, logo, country) for the same top 10

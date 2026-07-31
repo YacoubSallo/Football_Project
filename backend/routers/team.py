@@ -71,8 +71,9 @@ def seed_top_10_leagues():
             teams_data = api_client.fetch_league_teams(league_id, season=2024)
             if teams_data:
                 for item in teams_data:
-                    # Save each team to the database
-                    db.save_team(item)
+                    # Save each team, tagging it with this league_id so the
+                    # League page can later look up "all teams in this league"
+                    db.save_team(item, league_id=league_id)
                     total_saved += 1
                 successful_leagues += 1
         except Exception as e:

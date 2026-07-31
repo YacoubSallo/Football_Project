@@ -74,3 +74,19 @@ export async function fetchLeagues() {
   }
   return response.json();
 }
+
+export async function fetchLeagueTeams(leagueId) {
+  const response = await fetch(`${BASE_URL}/league/${leagueId}/teams`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch league teams');
+  }
+  return response.json();
+}
+
+export async function fetchLeagueStandings(leagueId) {
+  const response = await fetch(`${BASE_URL}/league/${leagueId}/standings`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch league standings');
+  }
+  return response.json();
+}

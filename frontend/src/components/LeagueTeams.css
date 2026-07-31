@@ -1,0 +1,36 @@
+.league-teams-container {
+  padding: 20px;
+}
+
+.league-teams-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  padding: 0;
+}
+
+.league-team-card {
+  background-color: white;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.league-team-card:hover {
+  transform: translateY(-3px);
+}
+
+.league-team-logo {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+.league-team-name {
+  color: #111;
+  font-size: 0.95rem;
+}
