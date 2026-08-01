@@ -1,30 +1,9 @@
-import { useState, useEffect } from 'react';
-import './TeamTable.css';
+import { useStandings } from '../hooks/useStandings';
 import { fetchLeagueStandings } from '../services/api';
+import StandingsTable from './StandingsTable';
 
 export default function LeagueTable({ leagueId }) {
-  const [standings, setStandings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const loadStandings = async () => {
-      try {
-        setLoading(true);
-        const data = await fetchLeagueStandings(leagueId);
-
-        if (data.standings && data.standings.length > 0) {
-          setStandings(data.standings[0]);
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadStandings();
-  }, [leagueId]);
+  const { standings, loading, error } = useStandings(fetchLeagueStandings, leagueId);
 
   if (loading) {
     return <div className="table-loading">Loading standings...</div>;
@@ -34,43 +13,5 @@ export default function LeagueTable({ leagueId }) {
     return <div className="table-error">An error occurred: {error}</div>;
   }
 
-  if (!standings || standings.length === 0) {
-    return <div>No standings available.</div>;
-  }
-
-  return (
-    <div className="table-container">
-      <table className="league-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th className="team-col">Club</th>
-            <th title="Played">P</th>
-            <th title="Won">W</th>
-            <th title="Drawn">D</th>
-            <th title="Lost">L</th>
-            <th title="Goal Difference">GD</th>
-            <th title="Points">Pts</th>
-          </tr>
-        </thead>
-        <tbody>
-          {standings.map((row) => (
-            <tr key={row.team.id}>
-              <td>{row.rank}</td>
-              <td className="team-col">
-                <img src={row.team.logo} alt={row.team.name} className="table-logo" />
-                <span>{row.team.name}</span>
-              </td>
-              <td>{row.all.played}</td>
-              <td>{row.all.win}</td>
-              <td>{row.all.draw}</td>
-              <td>{row.all.lose}</td>
-              <td>{row.goalsDiff}</td>
-              <td className="points-col">{row.points}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <StandingsTable standings={standings} />;
 }
