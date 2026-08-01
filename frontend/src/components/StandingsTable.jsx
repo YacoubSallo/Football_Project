@@ -1,6 +1,9 @@
+import { useNavigate } from 'react-router-dom';
 import './StandingsTable.css';
 
 export default function StandingsTable({ standings, highlightTeamId }) {
+  const navigate = useNavigate();
+
   if (!standings || standings.length === 0) {
     return <div>No standings available.</div>;
   }
@@ -24,7 +27,8 @@ export default function StandingsTable({ standings, highlightTeamId }) {
           {standings.map((row) => (
             <tr
               key={row.team.id}
-              className={row.team.id === highlightTeamId ? 'highlight-row' : ''}
+              className={row.team.id === highlightTeamId ? 'highlight-row clickable-row' : 'clickable-row'}
+              onClick={() => navigate(`/teams/${row.team.id}`)}
             >
               <td>{row.rank}</td>
               <td className="team-col">
