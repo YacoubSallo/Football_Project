@@ -98,5 +98,19 @@ class FootballAPI:
         except Exception:
             return None
 
+    def search_leagues(self, name):
+        """Looks up leagues/tournaments by name (e.g. 'Copa America', 'AFCON'),
+        so we can find the correct league_id to hardcode into a seed list,
+        instead of guessing IDs and risking silent failures."""
+        url = f"{self.base_url}/leagues"
+        params = {"search": name}
+        try:
+            response = requests.get(url, headers=self.headers, params=params)
+            data = response.json()
+            return data.get('response', [])
+        except Exception as e:
+            print(f"Error searching leagues: {e}")
+            return []
+
 # Global instance used across the app (same pattern as `db` in database.py)
 api_client = FootballAPI(os.getenv("FOOTBALL_API_KEY"))

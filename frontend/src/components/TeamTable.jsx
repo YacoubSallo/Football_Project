@@ -1,9 +1,10 @@
 import { useStandings } from '../hooks/useStandings';
 import { fetchStandings } from '../services/api';
-import StandingsTable from './StandingsTable';
+import GroupedStandingsTable from './GroupedStandingsTable';
 
 export default function TeamTable({ teamId }) {
-  const { standings, loading, error } = useStandings(fetchStandings, teamId);
+  const parsedTeamId = parseInt(teamId, 10);
+  const { standingsGroups, loading, error } = useStandings(fetchStandings, teamId);
 
   if (loading) {
     return <div className="table-loading">Loading standings...</div>;
@@ -13,5 +14,5 @@ export default function TeamTable({ teamId }) {
     return <div className="table-error">An error occurred: {error}</div>;
   }
 
-  return <StandingsTable standings={standings} highlightTeamId={parseInt(teamId, 10)} />;
+  return <GroupedStandingsTable standingsGroups={standingsGroups} highlightTeamId={parsedTeamId} />;
 }

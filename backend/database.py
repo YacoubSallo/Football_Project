@@ -114,10 +114,12 @@ class DatabaseManager:
             conn.commit()
 
     def _migrate_teams_table(self):
-        """Adds a league_id column to the teams table so we can look up
-        'which teams play in this league' for the League page."""
+        """Adds league_id (which domestic league a club plays in) and national
+        (whether this 'team' is actually a national team, e.g. Brazil, France)
+        to the teams table without losing existing data."""
         new_columns = {
-            "league_id": "INTEGER"
+            "league_id": "INTEGER",
+            "national": "INTEGER"
         }
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -155,11 +157,14 @@ class DatabaseManager:
     def save_team(self, team_data, league_id=None):
         team = team_data['team']
         venue = team_data['venue']
+        # National teams don't belong to a single domestic league the way clubs
+        # do (they instead enter tournaments like the World Cup or Euros), so we
+        # deliberately leave league_id as None for them rather than overloading
+        # the field with a tournament ID.
+        is_national = int(team.get('national', False))
+
         with self._get_connection() as conn:
-            # If we don't know the league_id this time (e.g. a single team lookup),
-            # preserve whatever league_id was already saved for this team before,
-            # instead of overwriting it with NULL.
-            if league_id is None:
+            if league_id is None and not is_national:
                 cursor = conn.cursor()
                 cursor.execute("SELECT league_id FROM teams WHERE team_id = ?", (team['id'],))
                 existing = cursor.fetchone()
@@ -167,9 +172,9 @@ class DatabaseManager:
                     league_id = existing['league_id']
 
             conn.execute('''
-                INSERT OR REPLACE INTO teams (team_id, name, founded, venue_name, venue_capacity, logo_url, league_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            ''', (team['id'], team['name'], team['founded'], venue['name'], venue['capacity'], team['logo'], league_id))
+                INSERT OR REPLACE INTO teams (team_id, name, founded, venue_name, venue_capacity, logo_url, league_id, national)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ''', (team['id'], team['name'], team['founded'], venue['name'], venue['capacity'], team['logo'], league_id, is_national))
             conn.commit()
 
 
@@ -287,9 +292,7 @@ class DatabaseManager:
         return None
 
     def get_standings_by_league(self, league_id: int, season: int = 2024):
-        """Directly fetches a cached standings table by league_id.
-        Simpler than the team-based lookup above, since we already know
-        exactly which league we want here (no searching needed)."""
+        """Directly fetches a cached standings table by league_id."""
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(

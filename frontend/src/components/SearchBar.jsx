@@ -32,6 +32,7 @@ export default function SearchBar() {
     .filter((team) => team.name.toLowerCase().startsWith(searchTerm.toLowerCase()))
     .map((team) => ({
       type: 'team',
+      national: !!team.national,
       id: team.team_id,
       name: team.name,
       image: team.logo_url,
@@ -92,7 +93,9 @@ export default function SearchBar() {
                 <div className="result-image-placeholder" />
               )}
               <span className="result-name">{result.name}</span>
-              <span className="result-type">({result.type})</span>
+              <span className="result-type">
+                ({result.national ? 'national team' : result.type})
+              </span>
             </li>
           ))}
           

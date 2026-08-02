@@ -88,3 +88,20 @@ def seed_leagues_info():
             print(f"Error fetching league info {league_id}: {e}")
 
     return {"message": f"Done! Saved info for {total_saved} out of 10 leagues."}
+
+
+@router.get("/leagues/search")
+def search_leagues(name: str):
+    """Dev tool: search API-Football for a tournament by name to find its
+    correct league_id (e.g. ?name=Copa America), before hardcoding it into
+    a seed list. Doesn't save anything to the database."""
+    results = api_client.search_leagues(name)
+    return [
+        {
+            "league_id": item['league']['id'],
+            "name": item['league']['name'],
+            "type": item['league']['type'],
+            "country": item['country']['name'],
+        }
+        for item in results
+    ]
