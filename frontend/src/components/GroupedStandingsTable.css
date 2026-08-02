@@ -1,0 +1,12 @@
+.grouped-standings {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.standings-group-title {
+  text-align: center;
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+  color: #ccc;
+}

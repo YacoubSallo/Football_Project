@@ -141,3 +141,21 @@ def get_team_fixtures(team_id: int):
             raise HTTPException(status_code=404, detail="Fixtures not found for this team")
             
     return fixtures_data
+
+@router.get("/seed-national-teams")
+def seed_national_teams():
+    """Seeds national teams by fetching all teams that competed in the
+    2022 World Cup (league_id=1). We use 2022 instead of 2026 here because
+    our API-Football free plan only covers seasons 2022-2024 - the 2026
+    World Cup isn't accessible on this plan."""
+    world_cup_league_id = 1
+    season = 2022
+
+    teams_data = api_client.fetch_league_teams(world_cup_league_id, season=season)
+
+    total_saved = 0
+    for item in teams_data:
+        db.save_team(item)
+        total_saved += 1
+
+    return {"message": f"Done! Saved {total_saved} national teams from the 2022 World Cup."}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 export function useStandings(fetcher, id) {
-  const [standings, setStandings] = useState([]);
+  const [standingsGroups, setStandingsGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -13,7 +13,9 @@ export function useStandings(fetcher, id) {
         const data = await fetcher(id);
 
         if (data.standings && data.standings.length > 0) {
-          setStandings(data.standings[0]);
+          // Return ALL groups, not just the first one - some competitions
+          // (like the Euros) have several groups in the same response
+          setStandingsGroups(data.standings);
         }
       } catch (err) {
         setError(err.message);
@@ -25,5 +27,5 @@ export function useStandings(fetcher, id) {
     loadStandings();
   }, [id, fetcher]);
 
-  return { standings, loading, error };
+  return { standingsGroups, loading, error };
 }

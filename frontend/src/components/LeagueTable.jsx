@@ -1,9 +1,9 @@
 import { useStandings } from '../hooks/useStandings';
 import { fetchLeagueStandings } from '../services/api';
-import StandingsTable from './StandingsTable';
+import GroupedStandingsTable from './GroupedStandingsTable';
 
 export default function LeagueTable({ leagueId }) {
-  const { standings, loading, error } = useStandings(fetchLeagueStandings, leagueId);
+  const { standingsGroups, loading, error } = useStandings(fetchLeagueStandings, leagueId);
 
   if (loading) {
     return <div className="table-loading">Loading standings...</div>;
@@ -13,5 +13,5 @@ export default function LeagueTable({ leagueId }) {
     return <div className="table-error">An error occurred: {error}</div>;
   }
 
-  return <StandingsTable standings={standings} />;
+  return <GroupedStandingsTable standingsGroups={standingsGroups} />;
 }
