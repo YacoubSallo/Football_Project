@@ -1,0 +1,54 @@
+.stats-container {
+  margin-top: 30px;
+}
+
+.stats-message {
+  margin-top: 30px;
+}
+.stats-error {
+  margin-top: 30px;
+  color: red;
+}
+
+.stats-table {
+  width: 80%;
+  margin: 0 auto;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.stats-table th {
+  padding: 10px;
+  border-bottom: 2px solid #333;
+}
+
+.stats-table td {
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+  vertical-align: middle; 
+}
+
+.player-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-photo {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;   
+}
+
+.team-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.total-ga {
+  font-weight: bold;
+}
