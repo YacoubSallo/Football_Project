@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import LeagueTeams from '../components/LeagueTeams';
 import LeagueTable from '../components/LeagueTable';
+import LeagueStats from '../components/LeagueStats';
 import { fetchLeague } from '../services/api';
 import './TeamPage.css';
 
@@ -77,7 +78,7 @@ export default function LeaguePage({ leagueId }) {
             {activeTab === 'teams' && <LeagueTeams leagueId={leagueId} />}
             {activeTab === 'fixtures' && <p style={{ marginTop: '30px' }}>Coming soon.</p>}
             {activeTab === 'table' && <LeagueTable leagueId={leagueId} />}
-            {activeTab === 'stats' && <p style={{ marginTop: '30px' }}>Coming soon.</p>}
+            {activeTab === 'stats' && <LeagueStats leagueId={leagueId} />}
             {activeTab === 'news' && <p style={{ marginTop: '30px' }}>Coming soon.</p>}
           </div>
         </div>
