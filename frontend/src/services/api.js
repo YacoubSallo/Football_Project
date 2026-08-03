@@ -90,3 +90,11 @@ export async function fetchLeagueStandings(leagueId) {
   }
   return response.json();
 }
+
+export async function fetchLeagueTopScorers(leagueId) {
+  const response = await fetch(`${BASE_URL}/leagues/${leagueId}/topscorers`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch league top scorers');
+  }
+  return response.json();
+}
