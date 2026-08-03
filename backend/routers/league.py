@@ -105,3 +105,21 @@ def search_leagues(name: str):
         }
         for item in results
     ]
+
+@router.get("/leagues/{league_id}/topscorers")
+def get_league_top_scorers(league_id: int, season: int = 2024):
+    """Fetches player stats including goals and assists for the league"""
+    
+    # Check if we already have the formatted stats in our SQLite cache
+    cached_stats = db.get_player_stats_by_league(league_id, season)
+    if cached_stats:
+        return cached_stats
+        
+    # If not in cache, fetch and format data using the API client
+    stats_data = api_client.fetch_league_player_stats(league_id, season)
+    
+    # Save the processed data to the database to prevent future API calls
+    if stats_data:
+        db.save_player_stats(league_id, season, stats_data)
+        
+    return stats_data

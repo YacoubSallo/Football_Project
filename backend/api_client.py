@@ -112,5 +112,52 @@ class FootballAPI:
             print(f"Error searching leagues: {e}")
             return []
 
+
+    def format_player_stats(self, api_response_data):
+        # List to store the processed players
+        processed_players = []
+        
+        # Loop through each player from the API response
+        for item in api_response_data:
+            player = item.get("player", {})
+            # Get the first statistics object (usually the current league)
+            stats = item.get("statistics", [{}])[0] 
+            
+            # Extract goals and assists, defaulting to 0 if the value is missing
+            goals = stats.get("goals", {}).get("total") or 0
+            assists = stats.get("goals", {}).get("assists") or 0
+            
+            # Create a clean dictionary containing only the data we need for the frontend
+            processed_players.append({
+                "player_id": player.get("id"),
+                "name": player.get("name"),
+                "photo": player.get("photo"),
+                "team_name": stats.get("team", {}).get("name"),
+                "team_logo": stats.get("team", {}).get("logo"),
+                "goals": goals,
+                "assists": assists,
+                "g_a": goals + assists  # Calculate total Goals + Assists
+            })
+            
+        # Sort the list by 'g_a' (Goals + Assists) in descending order (highest first)
+        processed_players.sort(key=lambda x: x["g_a"], reverse=True)
+        
+        return processed_players
+
+    def fetch_league_player_stats(self, league_id, season=2024):
+        # Fetch top scorers and their stats for a specific league
+        url = f"{self.base_url}/players/topscorers"
+        params = {"league": league_id, "season": season}
+        try:
+            response = requests.get(url, headers=self.headers, params=params)
+            data = response.json()
+            api_response_data = data.get('response', [])
+            
+            # Send the raw data to the format function to make it clean
+            return self.format_player_stats(api_response_data)
+        except Exception as e:
+            print(f"Error fetching player stats: {e}")
+            return []
+
 # Global instance used across the app (same pattern as `db` in database.py)
 api_client = FootballAPI(os.getenv("FOOTBALL_API_KEY"))

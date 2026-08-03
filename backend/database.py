@@ -73,6 +73,15 @@ class DatabaseManager:
                     type TEXT
                 )
             ''')
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS league_player_stats (
+                    league_id INTEGER,
+                    season INTEGER,
+                    stats_data TEXT,
+                    last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (league_id, season)
+                )
+            ''')
             conn.commit()
 
     def _migrate_players_table(self):
@@ -330,5 +339,32 @@ class DatabaseManager:
                 VALUES (?, ?, ?, ?, ?)
             ''', (league['id'], league['name'], country['name'], league['logo'], league['type']))
             conn.commit()
+
+    def save_player_stats(self, league_id: int, season: int, stats_data: list):
+        """Saves or updates the formatted player stats (G+A) in the database."""
+        stats_json = json.dumps(stats_data)
+        
+        with self._get_connection() as conn:
+            conn.execute('''
+                INSERT OR REPLACE INTO league_player_stats (league_id, season, stats_data, last_updated)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+            ''', (league_id, season, stats_json))
+            conn.commit()
+
+    def get_player_stats_by_league(self, league_id: int, season: int = 2024):
+        """Fetches cached player stats (G+A) for a specific league."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT stats_data FROM league_player_stats WHERE league_id = ? AND season = ?",
+                (league_id, season)
+            )
+            row = cursor.fetchone()
+            
+            # Return parsed JSON if data exists in cache
+            if row and row['stats_data']:
+                return json.loads(row['stats_data'])
+                
+        return None
 
 db = DatabaseManager()
