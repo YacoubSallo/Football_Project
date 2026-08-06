@@ -113,22 +113,19 @@ class FootballAPI:
             return []
 
 
-    def format_player_stats(self, api_response_data):
-        # List to store the processed players
-        processed_players = []
+    def format_player_stats(self, raw_data):
+        # Array to hold all processed players
+        all_players = []
         
-        # Loop through each player from the API response
-        for item in api_response_data:
+        for item in raw_data:
             player = item.get("player", {})
-            # Get the first statistics object (usually the current league)
-            stats = item.get("statistics", [{}])[0] 
+            stats = item.get("statistics", [{}])[0]
             
-            # Extract goals and assists, defaulting to 0 if the value is missing
             goals = stats.get("goals", {}).get("total") or 0
             assists = stats.get("goals", {}).get("assists") or 0
+            g_a = goals + assists
             
-            # Create a clean dictionary containing only the data we need for the frontend
-            processed_players.append({
+            all_players.append({
                 "player_id": player.get("id"),
                 "name": player.get("name"),
                 "photo": player.get("photo"),
@@ -136,13 +133,23 @@ class FootballAPI:
                 "team_logo": stats.get("team", {}).get("logo"),
                 "goals": goals,
                 "assists": assists,
-                "g_a": goals + assists  # Calculate total Goals + Assists
+                "g_a": g_a
             })
             
-        # Sort the list by 'g_a' (Goals + Assists) in descending order (highest first)
-        processed_players.sort(key=lambda x: x["g_a"], reverse=True)
+        # Sort and slice top 5 for each category
+        # Sort by goals descending
+        top_goals = sorted(all_players, key=lambda x: x["goals"], reverse=True)[:5]
+        # Sort by assists descending
+        top_assists = sorted(all_players, key=lambda x: x["assists"], reverse=True)[:5]
+        # Sort by G+A descending
+        top_ga = sorted(all_players, key=lambda x: x["g_a"], reverse=True)[:5]
         
-        return processed_players
+        # Return as an object containing the three separate leaderboards
+        return {
+            "goals": top_goals,
+            "assists": top_assists,
+            "g_a": top_ga
+        }
 
     def fetch_league_player_stats(self, league_id, season=2024):
         # Fetch top scorers and their stats for a specific league

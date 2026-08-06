@@ -52,3 +52,24 @@
 .total-ga {
   font-weight: bold;
 }
+
+.leaderboards-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 50px; 
+  margin-top: 30px;
+}
+
+.leaderboard-section h4 {
+  text-align: center;
+  margin-bottom: 15px;
+  color: hsl(0, 0%, 100%); 
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+
+.leaderboard-section {
+  padding-bottom: 10px;
+}
