@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { fetchLeagueTopScorers } from '../services/api';
 import './LeagueStats.css';
 
 export default function LeagueStats({ leagueId }) {
-  // Initialize state as an object containing three empty arrays
   const [stats, setStats] = useState({ goals: [], assists: [], g_a: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate(); 
 
   useEffect(() => {
     const loadStats = async () => {
@@ -29,7 +30,6 @@ export default function LeagueStats({ leagueId }) {
   if (loading) return <div className="stats-message">Loading player statistics...</div>;
   if (error) return <div className="stats-error">Error: {error}</div>;
 
-  // Helper function to render a leaderboard table
   const renderLeaderboard = (title, players, mainStatKey) => (
     <div className="leaderboard-section">
       <h4>{title}</h4>
@@ -43,7 +43,11 @@ export default function LeagueStats({ leagueId }) {
         </thead>
         <tbody>
           {players.map((player, index) => (
-            <tr key={player.player_id || index}>
+            <tr 
+              key={player.player_id || index}
+              onClick={() => navigate(`/players/${player.player_id}`)}
+              className="clickable-player-row"
+            >
               <td className="player-cell">
                 <span className="rank">{index + 1}</span>
                 {player.photo && <img src={player.photo} alt={player.name} className="player-photo" />}
@@ -65,7 +69,6 @@ export default function LeagueStats({ leagueId }) {
     <div className="stats-container">
       <h3>League Statistics</h3>
       
-      {/* Render the three leaderboards sequentially */}
       <div className="leaderboards-wrapper">
         {renderLeaderboard('Top Goals', stats.goals, 'goals')}
         {renderLeaderboard('Top Assists', stats.assists, 'assists')}

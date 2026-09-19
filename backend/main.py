@@ -20,6 +20,7 @@ app.include_router(team.router)
 app.include_router(player.router)
 app.include_router(league.router)
 
+
 @app.get("/")
 def root():
     return {"status": "online", "message": "Football Project API is running"}

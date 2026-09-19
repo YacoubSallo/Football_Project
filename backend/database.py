@@ -366,5 +366,6 @@ class DatabaseManager:
                 return json.loads(row['stats_data'])
                 
         return None
+        
 
 db = DatabaseManager()
