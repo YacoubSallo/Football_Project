@@ -92,7 +92,8 @@ class DatabaseManager:
             "nationality": "TEXT",
             "height": "TEXT",
             "weight": "TEXT",
-            "injured": "INTEGER"
+            "injured": "INTEGER",
+            "season_stats": "TEXT"
         }
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -213,7 +214,12 @@ class DatabaseManager:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM players WHERE player_id = ?", (player_id,))
             row = cursor.fetchone()
-            return dict(row) if row else None
+            if not row:
+                return None
+            player_dict = dict(row)
+            if player_dict.get("season_stats"):
+                player_dict["season_stats"] = json.loads(player_dict["season_stats"])
+            return player_dict
 
 
     def get_all_players(self):
@@ -236,16 +242,16 @@ class DatabaseManager:
 
 
     def save_player_details(self, player_id, details):
-        """Updates a player with the richer bio info from fetch_player_info,
-        without touching the squad-level fields (team_id, number, position, photo)."""
+        """Updates a player with the richer bio info AND aggregated season stats."""
+        stats_json = json.dumps(details.get('season_stats')) if details.get('season_stats') else None
         with self._get_connection() as conn:
             conn.execute('''
                 UPDATE players
-                SET nationality = ?, height = ?, weight = ?, injured = ?
+                SET nationality = ?, height = ?, weight = ?, injured = ?, season_stats = ?
                 WHERE player_id = ?
             ''', (details.get('nationality'), details.get('height'),
                   details.get('weight'), int(details.get('injured', False)),
-                  player_id))
+                  stats_json, player_id))
             conn.commit()
 
 

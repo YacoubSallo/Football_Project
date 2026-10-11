@@ -10,26 +10,51 @@ router = APIRouter(
 @router.get("/player/{player_id}")
 def get_player_info(player_id: int):
     """Fetches specific player details from DB, enriching with detailed
-    bio info from the API the first time this player's page is visited."""
+    bio info AND full aggregated season stats from the API if missing."""
     player_data = db.get_player(player_id)
-    
-    if not player_data:
-        raise HTTPException(status_code=404, detail="Player not found in database. Please fetch the squad first.")
 
-    # If we haven't fetched the richer bio info yet, do it now (one API call, cached after this)
-    if player_data.get('nationality') is None:
+    # If player is not in database
+    if not player_data or player_data.get('nationality') is None or player_data.get('season_stats') is None:
         api_data = api_client.fetch_player_info(player_id)
-        if api_data:
-            player_info = api_data['player']
-            details = {
-                'nationality': player_info.get('nationality'),
-                'height': player_info.get('height'),
-                'weight': player_info.get('weight'),
-                'injured': player_info.get('injured'),
-            }
-            db.save_player_details(player_id, details)
-            player_data = db.get_player(player_id)
+        if not api_data:
+            if not player_data:
+                raise HTTPException(status_code=404, detail="Player not found.")
+            return player_data
+
+        player_info = api_data.get('player', {})
+        stats_list = api_data.get('statistics', [])
+
         
+        if not player_data:
+            first_stat = stats_list[0] if stats_list else {}
+            team_id = first_stat.get('team', {}).get('id')
+            games_info = first_stat.get('games', {})
+            db.save_player(team_id, {
+                'id': player_info.get('id', player_id),
+                'name': player_info.get('name'),
+                'age': player_info.get('age'),
+                'number': games_info.get('number'),
+                'position': games_info.get('position') or 'Attacker',
+                'photo': player_info.get('photo')
+            })
+            player_data = db.get_player(player_id)
+
+        # Calculate the season stats
+        season_stats = api_client.aggregate_player_season_stats(
+            stats_list,
+            default_position=player_data.get('position', 'Attacker')
+        )
+
+        details = {
+            'nationality': player_info.get('nationality'),
+            'height': player_info.get('height'),
+            'weight': player_info.get('weight'),
+            'injured': player_info.get('injured'),
+            'season_stats': season_stats
+        }
+        db.save_player_details(player_id, details)
+        player_data = db.get_player(player_id)
+
     return player_data
 
 
