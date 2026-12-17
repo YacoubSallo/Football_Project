@@ -48,6 +48,8 @@
   font-size: 2rem;
   font-weight: 700;
   color: #ffffff;
+  text-align: left;
+  transform: translateY(-6px);
 }
 
 .player-badges {
